@@ -3,6 +3,7 @@ const cookieParser = require('cookie-parser');
 const session = require('express-session'); // <-- 1. Importamos el gestor de sesiones
 const MongoStore = require('connect-mongo'); // <-- 2. Importamos el conector para MongoDB
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 const app = express();
 
@@ -27,5 +28,6 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.use('/api/v1/auth', authRoutes);
+app.use('/api/v1', userRoutes);
 
 module.exports = app;

@@ -1,5 +1,5 @@
 const express = require('express');
-const { register, login } = require('../controllers/authController');
+const { register, login, logout } = require('../controllers/authController');
 const passport = require('passport');
 const router = express.Router();
 
@@ -8,6 +8,9 @@ router.post('/register', register);
 
 // Endpoint: POST /api/v1/auth/login
 router.post('/login', login);
+
+// Endpoint: POST /api/v1/auth/logout
+router.post('/logout', logout);
 
 // --- RUTAS DE GITHUB OAUTH ---
 // 1. Endpoint que el usuario visita para iniciar el proceso. 

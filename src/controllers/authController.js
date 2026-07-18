@@ -74,4 +74,22 @@ const login = async (req, res) => {
     }
 };
 
-module.exports = { register, login };
+// --- LOGOUT DE USUARIO ---
+const logout = (req, res) => {
+    // 1. Destruimos la sesión en la base de datos (connect-mongo)
+    req.session.destroy((err) => {
+        if (err) {
+            return res.status(500).json({ error: 'Error interno al cerrar sesión' });
+        }
+        
+        // 2. Limpiamos la cookie del JWT en el navegador del usuario
+        res.clearCookie('authToken');
+        
+        // 3. Limpiamos la cookie de la sesión de express-session (por defecto se llama connect.sid)
+        res.clearCookie('connect.sid');
+        
+        res.status(200).json({ message: 'Sesión cerrada exitosamente' });
+    });
+};
+
+module.exports = { register, login, logout };

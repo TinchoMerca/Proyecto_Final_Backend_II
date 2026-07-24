@@ -76,20 +76,39 @@ const login = async (req, res) => {
 
 // --- LOGOUT DE USUARIO ---
 const logout = (req, res) => {
-    // 1. Destruimos la sesión en la base de datos (connect-mongo)
+    // 1. Limpiamos la cookie de nuestro JWT
+    res.clearCookie('authToken', {
+        httpOnly: true,
+        sameSite: 'Lax'
+    });
+
+    // 2. Limpiamos la cookie nativa de express-session
+    res.clearCookie('connect.sid');
+
+    // 3. Destruimos el documento en MongoDB
     req.session.destroy((err) => {
         if (err) {
-            return res.status(500).json({ error: 'Error interno al cerrar sesión' });
+            return res.status(500).json({ error: 'Error al destruir la sesión en la base de datos' });
         }
         
-        // 2. Limpiamos la cookie del JWT en el navegador del usuario
-        res.clearCookie('authToken');
-        
-        // 3. Limpiamos la cookie de la sesión de express-session (por defecto se llama connect.sid)
-        res.clearCookie('connect.sid');
-        
-        res.status(200).json({ message: 'Sesión cerrada exitosamente' });
+        res.status(200).json({ message: 'Logout exitoso. Sesión y token eliminados.' });
     });
 };
 
-module.exports = { register, login, logout };
+// --- OBTENER SESSION
+const getSession = (req, res) => {
+    // Para considerar que la sesión es válida, el usuario debe tener
+    // tanto el objeto req.session como nuestra cookie de autenticación (JWT).
+    if (req.session && req.cookies.authToken) {
+        res.status(200).json({
+            message: 'Datos de la sesión activa en el servidor',
+            session: req.session,
+            sessionId: req.sessionID 
+        });
+    } else {
+        // Ahora sí, si no hay token, rebotamos la petición correctamente
+        res.status(401).json({ error: 'No autorizado. No hay una sesión activa.' });
+    }
+};
+
+module.exports = { register, login, logout, getSession };
